@@ -101,3 +101,7 @@ Oui : le contrat impose `elementFormDefault="qualified"`. Les enfants doivent ê
 ## E6 — Q3 : Validation du schéma
 
 Sans `@SchemaValidation`, la méthode ne vérifie pas le format ISBN et le simple type généré est `String` : une réponse normale est attendue pour 978-2-10 avec paramètres qualifiés. Avec validation, la restriction XSD rejette cet ISBN ; une Fault de validation (typiquement `Client` en SOAP 1.1) est attendue. lxml rejette effectivement le payload 13 ; la Fault Metro et son code HTTP restent à mesurer.
+
+## E6 — Q4 : Effet de wsdlLocation
+
+Sans `wsdlLocation`, Metro doit reconstruire le contrat à partir des annotations et types générés. Le type de date peut rester `xs:date` via les annotations JAXB ; le motif ISBN risque de disparaître car le type Java est `String`. Le WSDL peut aussi externaliser le XSD. Comparer les deux WSDL et schémas réellement publiés ; restaurer `wsdlLocation` et conserver `@SchemaValidation` dans la version finale.
