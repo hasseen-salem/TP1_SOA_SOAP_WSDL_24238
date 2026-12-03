@@ -73,3 +73,7 @@ Avec 1, le bloc inconnu destiné au récepteur doit être compris : une Fault `M
 ## E4 — Q5 : Fault SOAP 1.2
 
 SOAP 1.2 utilise `Code/Value` (`Sender` au lieu de `Client`), `Reason/Text` avec `xml:lang`, et `Detail` (majuscule). SOAP 1.1 utilise `faultcode`, `faultstring` et `detail`. Le fichier 03 est construit à la main comme demandé, non reçu d’un serveur ; lxml a confirmé qu’il est bien formé.
+
+## E5 — Q1 : Analyse du contrat WSDL
+
+L’opération est `emprunterLivre` dans `EmpruntPortType`. Le message de fault est `bib:LivreIndisponibleFault`, lié à l’élément `bib:LivreIndisponible`. L’action SOAP est `http://supnum.mr/bib/emprunterLivre`. Le WSDL ne déclare pas `rendreLivre`.
