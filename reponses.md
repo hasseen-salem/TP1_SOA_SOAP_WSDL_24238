@@ -65,3 +65,7 @@ Le détail attendu contient l’élément `LivreIndisponible` du namespace bibli
 ## E4 — Q3 : Client ou serveur
 
 Une exception métier déclarée est normalement mappée par Metro sur `Server` en SOAP 1.1. Le serveur fonctionne, mais l’emprunt est impossible à cause de l’état du livre. On peut préférer `Client` pour signifier que répéter la même demande ne suffit pas ; ce choix reste discutable pour une indisponibilité temporaire. Le détail métier est plus précis que le seul faultcode.
+
+## E4 — Q4 : mustUnderstand
+
+Avec 1, le bloc inconnu destiné au récepteur doit être compris : une Fault `MustUnderstand` est attendue avant l’exécution métier. Avec 0, il peut être ignoré. Pour observer le cas 0 sans Fault métier parasite, redémarrer le serveur ou utiliser un ISBN disponible.
