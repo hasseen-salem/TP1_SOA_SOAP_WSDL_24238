@@ -39,3 +39,7 @@ SOAP sur HTTP transmet une enveloppe XML au point d’accès avec POST. Le nom d
 ## E3 — Q2 : Header facultatif
 
 Le jeton n’est pas traité par le service ; sans `mustUnderstand` (ou avec 0), un destinataire peut ignorer ce bloc inconnu. Une réponse normale est attendue si l’ISBN est disponible. À tester sans réutiliser un ISBN déjà emprunté.
+
+## E3 — Q3 : Version SOAP
+
+Le service est lié à SOAP 1.1. Une enveloppe SOAP 1.2 envoyée avec le Content-Type SOAP 1.1 devrait être rejetée (Fault VersionMismatch possible). Avec `application/soap+xml`, un rejet HTTP 415 ou équivalent est possible. Les codes et XML exacts dépendent du runtime ; à relever avec curl.
