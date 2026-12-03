@@ -77,3 +77,7 @@ SOAP 1.2 utilise `Code/Value` (`Sender` au lieu de `Client`), `Reason/Text` avec
 ## E5 — Q1 : Analyse du contrat WSDL
 
 L’opération est `emprunterLivre` dans `EmpruntPortType`. Le message de fault est `bib:LivreIndisponibleFault`, lié à l’élément `bib:LivreIndisponible`. L’action SOAP est `http://supnum.mr/bib/emprunterLivre`. Le WSDL ne déclare pas `rendreLivre`.
+
+## E5 — Q2 : Signature de l’interface
+
+Signature attendue selon le PDF et le mapping document/literal wrapped : `EmpruntType emprunterLivre(String idAdherent, String isbn) throws LivreIndisponibleFault;`. À vérifier dans `target/generated-sources/wsimport/mr/supnum/bib/contrat/EmpruntPortType.java` après génération.
