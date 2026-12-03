@@ -31,3 +31,7 @@ Dans le mapping code-first par défaut, l’élément opération est qualifié p
 ## E2 — Q5 : Pile des standards
 
 Dans Raw, HTTP correspond à la ligne POST et aux en-têtes (Content-Type, SOAPAction), XML est la syntaxe du corps, SOAP définit Envelope/Header/Body/Fault. WSDL décrit les opérations, types, messages, binding et adresse. Observation Raw à réaliser dans SoapUI.
+
+## E3 — Q1 : Méthode HTTP POST
+
+SOAP sur HTTP transmet une enveloppe XML au point d’accès avec POST. Le nom de l’opération est dans le Body, indépendamment de la sémantique CRUD de HTTP. GET ?wsdl sert ici à récupérer le contrat.
