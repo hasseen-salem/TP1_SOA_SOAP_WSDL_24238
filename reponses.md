@@ -53,3 +53,7 @@ Le service est lié à SOAP 1.1. Une enveloppe SOAP 1.2 envoyée avec le Content
 5. Placer Header avant Body.
 
 Les erreurs 1 et 4 rendent le document XML mal formé ; 2 empêche normalement la sélection de l’opération. Sans validation XSD, 3 peut conduire à un paramètre null ignoré par la version initiale de `rendreLivre` ; le Header après Body (5) peut être toléré ou ignoré par un parseur non strict, mais viole SOAP. Les variantes isolées doivent être testées pour confirmer le comportement réel.
+
+## E4 — Q1 : Faults et codes HTTP
+
+Attendu pour l’ISBN invalide : `soap:Client`, `ISBN mal formé : 978-2-10`, HTTP 500. Pour le livre indisponible : `soap:Server` (mapping usuel d’une exception déclarée Metro), `Livre indisponible`, HTTP 500. Préfixes variables. Aucun code HTTP n’a encore été mesuré.
