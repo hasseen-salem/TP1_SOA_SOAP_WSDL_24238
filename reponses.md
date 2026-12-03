@@ -19,3 +19,7 @@ Adresse : `http://localhost:8080/bib/EmpruntService`. `emprunterLivre` reçoit `
 ## E2 — Q2 : Binding SOAP
 
 Le binding JAX-WS par défaut est SOAP 1.1, document/literal (wrapped). Le WSDL attendu déclare `soap:binding style="document"` et `soap:body use="literal"`. À vérifier sur le WSDL généré.
+
+## E2 — Q3 : Types XSD
+
+`isbn` et `dateRetour` sont attendus en `xs:string` puisque Java utilise `String`. La regex ISBN est une validation Java interne : elle ne devient pas automatiquement une restriction XSD.
