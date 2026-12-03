@@ -1,0 +1,9 @@
+emprunt-contractfirst/target/generated-sources/wsimport/mr/supnum/bib/contrat/EmprunterLivre.java
+emprunt-contractfirst/target/generated-sources/wsimport/mr/supnum/bib/contrat/EmprunterLivreResponse.java
+emprunt-contractfirst/target/generated-sources/wsimport/mr/supnum/bib/contrat/EmpruntPortType.java
+emprunt-contractfirst/target/generated-sources/wsimport/mr/supnum/bib/contrat/EmpruntService.java
+emprunt-contractfirst/target/generated-sources/wsimport/mr/supnum/bib/contrat/EmpruntType.java
+emprunt-contractfirst/target/generated-sources/wsimport/mr/supnum/bib/contrat/LivreIndisponibleFault.java
+emprunt-contractfirst/target/generated-sources/wsimport/mr/supnum/bib/contrat/LivreIndisponible.java
+emprunt-contractfirst/target/generated-sources/wsimport/mr/supnum/bib/contrat/ObjectFactory.java
+emprunt-contractfirst/target/generated-sources/wsimport/mr/supnum/bib/contrat/package-info.java

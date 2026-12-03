@@ -1,0 +1,12 @@
+4:import javax.xml.datatype.XMLGregorianCalendar;
+23: *         <element name="dateRetour" type="{http://www.w3.org/2001/XMLSchema}date"/>
+35:    "dateRetour"
+43:    protected XMLGregorianCalendar dateRetour;
+70:     * Gets the value of the dateRetour property.
+74:     *     {@link XMLGregorianCalendar }
+77:    public XMLGregorianCalendar getDateRetour() {
+78:        return dateRetour;
+82:     * Sets the value of the dateRetour property.
+86:     *     {@link XMLGregorianCalendar }
+89:    public void setDateRetour(XMLGregorianCalendar value) {
+90:        this.dateRetour = value;

@@ -1,0 +1,13 @@
+    @WebMethod(action = "http://supnum.mr/bib/emprunterLivre")
+    @WebResult(name = "emprunt", targetNamespace = "http://supnum.mr/bib")
+    @RequestWrapper(localName = "emprunterLivre", targetNamespace = "http://supnum.mr/bib", className = "mr.supnum.bib.contrat.EmprunterLivre")
+    @ResponseWrapper(localName = "emprunterLivreResponse", targetNamespace = "http://supnum.mr/bib", className = "mr.supnum.bib.contrat.EmprunterLivreResponse")
+    public EmpruntType emprunterLivre(
+        @WebParam(name = "idAdherent", targetNamespace = "http://supnum.mr/bib")
+        String idAdherent,
+        @WebParam(name = "isbn", targetNamespace = "http://supnum.mr/bib")
+        String isbn)
+        throws LivreIndisponibleFault
+    ;
+
+}
