@@ -89,3 +89,7 @@ Le type XSD `xs:date` se mappe normalement à `javax.xml.datatype.XMLGregorianCa
 ## E5 — Q4 : Exception générée
 
 Nom attendu : `LivreIndisponibleFault`, issu du nom du `wsdl:message` de fault. Le bean détail est `LivreIndisponible`, issu de l’élément XSD. Vérifier le nom exact dans les sources générées ; ne jamais modifier `target/`.
+
+## E6 — Q1 : WSDL publié
+
+Avec `wsdlLocation`, le service doit publier le contrat fourni (Metro peut réécrire l’adresse du port). Le WSDL fourni contient bien `xs:pattern` dans `IsbnType` et `xs:date` pour `dateRetour` et `retourPrevu`. La publication doit être vérifiée par GET ?wsdl.
