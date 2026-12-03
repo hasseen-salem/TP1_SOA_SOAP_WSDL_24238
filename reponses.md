@@ -93,3 +93,7 @@ Nom attendu : `LivreIndisponibleFault`, issu du nom du `wsdl:message` de fault. 
 ## E6 — Q1 : WSDL publié
 
 Avec `wsdlLocation`, le service doit publier le contrat fourni (Metro peut réécrire l’adresse du port). Le WSDL fourni contient bien `xs:pattern` dans `IsbnType` et `xs:date` pour `dateRetour` et `retourPrevu`. La publication doit être vérifiée par GET ?wsdl.
+
+## E6 — Q2 : Qualification des paramètres
+
+Oui : le contrat impose `elementFormDefault="qualified"`. Les enfants doivent être `bib:idAdherent` et `bib:isbn` (ou namespace par défaut équivalent). Le fichier 01 est conservé pour le code-first et 11 est sa variante qualifiée. La validation XSD locale confirme 01 non conforme et 11 conforme. Envoyer `SOAPAction: "http://supnum.mr/bib/emprunterLivre"`. Comportement HTTP à mesurer.
