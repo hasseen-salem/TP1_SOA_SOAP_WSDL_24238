@@ -15,3 +15,7 @@ JAXB utilise un constructeur sans argument pour instancier les objets lors de la
 ## E2 — Q1 : Opérations et messages WSDL
 
 Adresse : `http://localhost:8080/bib/EmpruntService`. `emprunterLivre` reçoit `idAdherent` et `isbn` et renvoie `emprunt` (numéro, dateRetour), ou la fault LivreIndisponible. `rendreLivre` reçoit `numeroEmprunt` et renvoie `penalite`. Noms WSDL attendus des messages : `emprunterLivre`, `emprunterLivreResponse`, `rendreLivre`, `rendreLivreResponse` ; à confirmer dans le WSDL publié.
+
+## E2 — Q2 : Binding SOAP
+
+Le binding JAX-WS par défaut est SOAP 1.1, document/literal (wrapped). Le WSDL attendu déclare `soap:binding style="document"` et `soap:body use="literal"`. À vérifier sur le WSDL généré.
