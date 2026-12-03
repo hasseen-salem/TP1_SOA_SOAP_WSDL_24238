@@ -27,3 +27,7 @@ Le binding JAX-WS par défaut est SOAP 1.1, document/literal (wrapped). Le WSDL 
 ## E2 — Q4 : Espaces de noms
 
 Dans le mapping code-first par défaut, l’élément opération est qualifié par `http://supnum.mr/bib` ; les paramètres locaux `idAdherent` et `isbn` ne sont pas qualifiés. La requête SoapUI reste à observer.
+
+## E2 — Q5 : Pile des standards
+
+Dans Raw, HTTP correspond à la ligne POST et aux en-têtes (Content-Type, SOAPAction), XML est la syntaxe du corps, SOAP définit Envelope/Header/Body/Fault. WSDL décrit les opérations, types, messages, binding et adresse. Observation Raw à réaliser dans SoapUI.
