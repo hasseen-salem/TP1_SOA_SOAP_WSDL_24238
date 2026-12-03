@@ -61,3 +61,7 @@ Attendu pour l’ISBN invalide : `soap:Client`, `ISBN mal formé : 978-2-10`, HT
 ## E4 — Q2 : Detail de la Fault
 
 Le détail attendu contient l’élément `LivreIndisponible` du namespace bibliotheque `http://supnum.mr/bib`, avec `isbn` = `978-2-10-074444-4` et `retourPrevu` = `2026-12-02`. Le `wsdl:fault` du portType référence un message WSDL dont la part pointe vers l’élément XSD décrivant ces champs.
+
+## E4 — Q3 : Client ou serveur
+
+Une exception métier déclarée est normalement mappée par Metro sur `Server` en SOAP 1.1. Le serveur fonctionne, mais l’emprunt est impossible à cause de l’état du livre. On peut préférer `Client` pour signifier que répéter la même demande ne suffit pas ; ce choix reste discutable pour une indisponibilité temporaire. Le détail métier est plus précis que le seul faultcode.
