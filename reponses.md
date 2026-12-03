@@ -57,3 +57,7 @@ Les erreurs 1 et 4 rendent le document XML mal formé ; 2 empêche normalement l
 ## E4 — Q1 : Faults et codes HTTP
 
 Attendu pour l’ISBN invalide : `soap:Client`, `ISBN mal formé : 978-2-10`, HTTP 500. Pour le livre indisponible : `soap:Server` (mapping usuel d’une exception déclarée Metro), `Livre indisponible`, HTTP 500. Préfixes variables. Aucun code HTTP n’a encore été mesuré.
+
+## E4 — Q2 : Detail de la Fault
+
+Le détail attendu contient l’élément `LivreIndisponible` du namespace bibliotheque `http://supnum.mr/bib`, avec `isbn` = `978-2-10-074444-4` et `retourPrevu` = `2026-12-02`. Le `wsdl:fault` du portType référence un message WSDL dont la part pointe vers l’élément XSD décrivant ces champs.
