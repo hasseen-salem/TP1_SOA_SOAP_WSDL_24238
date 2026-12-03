@@ -35,3 +35,7 @@ Dans Raw, HTTP correspond à la ligne POST et aux en-têtes (Content-Type, SOAPA
 ## E3 — Q1 : Méthode HTTP POST
 
 SOAP sur HTTP transmet une enveloppe XML au point d’accès avec POST. Le nom de l’opération est dans le Body, indépendamment de la sémantique CRUD de HTTP. GET ?wsdl sert ici à récupérer le contrat.
+
+## E3 — Q2 : Header facultatif
+
+Le jeton n’est pas traité par le service ; sans `mustUnderstand` (ou avec 0), un destinataire peut ignorer ce bloc inconnu. Une réponse normale est attendue si l’ISBN est disponible. À tester sans réutiliser un ISBN déjà emprunté.
