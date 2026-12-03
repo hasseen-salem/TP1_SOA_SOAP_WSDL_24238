@@ -14,23 +14,23 @@ JAXB utilise un constructeur sans argument pour instancier les objets lors de la
 
 ## E2 — Q1 : Opérations et messages WSDL
 
-Adresse : `http://localhost:8080/bib/EmpruntService`. `emprunterLivre` reçoit `idAdherent` et `isbn` et renvoie `emprunt` (numéro, dateRetour), ou la fault LivreIndisponible. `rendreLivre` reçoit `numeroEmprunt` et renvoie `penalite`. Noms WSDL attendus des messages : `emprunterLivre`, `emprunterLivreResponse`, `rendreLivre`, `rendreLivreResponse` ; à confirmer dans le WSDL publié.
+Adresse : `http://localhost:8080/bib/EmpruntService`. `emprunterLivre` reçoit `idAdherent` et `isbn` et renvoie `emprunt` (numéro, dateRetour), ou la fault LivreIndisponible. `rendreLivre` reçoit `numeroEmprunt` et renvoie `penalite`. Le WSDL publié confirme les quatre messages `emprunterLivre`, `emprunterLivreResponse`, `rendreLivre`, `rendreLivreResponse`, et le message de fault `LivreIndisponibleException`.
 
 ## E2 — Q2 : Binding SOAP
 
-Le binding JAX-WS par défaut est SOAP 1.1, document/literal (wrapped). Le WSDL attendu déclare `soap:binding style="document"` et `soap:body use="literal"`. À vérifier sur le WSDL généré.
+Le binding JAX-WS par défaut est SOAP 1.1, document/literal (wrapped). Le WSDL généré confirme `soap:binding style="document"`, `soap:body use="literal"` et `soapAction=""`.
 
 ## E2 — Q3 : Types XSD
 
-`isbn` et `dateRetour` sont attendus en `xs:string` puisque Java utilise `String`. La regex ISBN est une validation Java interne : elle ne devient pas automatiquement une restriction XSD.
+Le XSD généré confirme `isbn` et `dateRetour` en `xs:string`, puisque Java utilise `String`, et `penalite` en `xs:decimal`. La regex ISBN est une validation Java interne : elle ne devient pas automatiquement une restriction XSD.
 
 ## E2 — Q4 : Espaces de noms
 
-Dans le mapping code-first par défaut, l’élément opération est qualifié par `http://supnum.mr/bib` ; les paramètres locaux `idAdherent` et `isbn` ne sont pas qualifiés. La requête SoapUI reste à observer.
+Dans le mapping code-first par défaut, l’élément opération est qualifié par `http://supnum.mr/bib` ; les paramètres locaux `idAdherent` et `isbn` ne sont pas qualifiés. Le XSD généré ne spécifie pas elementFormDefault : les paramètres locaux sont non qualifiés. La requête curl A-etape2-curl a obtenu HTTP 200 ; SoapUI n'a pas été utilisé.
 
 ## E2 — Q5 : Pile des standards
 
-Dans Raw, HTTP correspond à la ligne POST et aux en-têtes (Content-Type, SOAPAction), XML est la syntaxe du corps, SOAP définit Envelope/Header/Body/Fault. WSDL décrit les opérations, types, messages, binding et adresse. Observation Raw à réaliser dans SoapUI.
+Dans Raw, HTTP correspond à la ligne POST et aux en-têtes (Content-Type, SOAPAction), XML est la syntaxe du corps, SOAP définit Envelope/Header/Body/Fault. WSDL décrit les opérations, types, messages, binding et adresse. Les en-têtes et le corps de la réponse curl sont conservés ; aucun onglet Raw SoapUI n'a été observé.
 
 ## E3 — Q1 : Méthode HTTP POST
 
@@ -38,11 +38,11 @@ SOAP sur HTTP transmet une enveloppe XML au point d’accès avec POST. Le nom d
 
 ## E3 — Q2 : Header facultatif
 
-Le jeton n’est pas traité par le service ; sans `mustUnderstand` (ou avec 0), un destinataire peut ignorer ce bloc inconnu. Une réponse normale est attendue si l’ISBN est disponible. À tester sans réutiliser un ISBN déjà emprunté.
+Le jeton n’est pas traité par le service ; sans `mustUnderstand` (ou avec 0), un destinataire peut ignorer ce bloc inconnu. L'essai A-04 après redémarrage a obtenu HTTP 200 avec une réponse d'emprunt.
 
 ## E3 — Q3 : Version SOAP
 
-Le service est lié à SOAP 1.1. Une enveloppe SOAP 1.2 envoyée avec le Content-Type SOAP 1.1 devrait être rejetée (Fault VersionMismatch possible). Avec `application/soap+xml`, un rejet HTTP 415 ou équivalent est possible. Les codes et XML exacts dépendent du runtime ; à relever avec curl.
+Le service est lié à SOAP 1.1. Une enveloppe SOAP 1.2 envoyée avec le Content-Type SOAP 1.1 devrait être rejetée (Fault VersionMismatch possible). Avec `application/soap+xml`, un rejet HTTP 415 ou équivalent est possible. Observation : A-02 a donné curl 52 (Empty reply from server, aucun statut HTTP) ; A-02-content12 a donné HTTP 415. Aucun corps Fault VersionMismatch n'a été capturé.
 
 ## E3 — Q4 : Cinq erreurs du message
 
@@ -52,15 +52,15 @@ Le service est lié à SOAP 1.1. Une enveloppe SOAP 1.2 envoyée avec le Content
 4. `</rendreLivre>` → `</bib:rendreLivre>` (appariement des balises).
 5. Placer Header avant Body.
 
-Les erreurs 1 et 4 rendent le document XML mal formé ; 2 empêche normalement la sélection de l’opération. Sans validation XSD, 3 peut conduire à un paramètre null ignoré par la version initiale de `rendreLivre` ; le Header après Body (5) peut être toléré ou ignoré par un parseur non strict, mais viole SOAP. Les variantes isolées doivent être testées pour confirmer le comportement réel.
+Les erreurs 1 et 4 rendent le document XML mal formé ; 2 empêche normalement la sélection de l’opération. Sans validation XSD, 3 peut conduire à un paramètre null ignoré par la version initiale de `rendreLivre` ; le Header après Body (5) peut être toléré ou ignoré par un parseur non strict, mais viole SOAP. Observations des variantes isolées A-erreur-1 à A-erreur-5 : respectivement absence de réponse HTTP (curl 52), HTTP 500, HTTP 200 (penalite=0), HTTP 500, HTTP 200 (penalite=0). Le message cumulant les cinq erreurs A-05 n'a reçu aucune réponse HTTP ; le message corrigé A-06 a reçu HTTP 200.
 
 ## E4 — Q1 : Faults et codes HTTP
 
-Attendu pour l’ISBN invalide : `soap:Client`, `ISBN mal formé : 978-2-10`, HTTP 500. Pour le livre indisponible : `soap:Server` (mapping usuel d’une exception déclarée Metro), `Livre indisponible`, HTTP 500. Préfixes variables. Aucun code HTTP n’a encore été mesuré.
+Attendu pour l’ISBN invalide : `soap:Client`, `ISBN mal formé : 978-2-10`, HTTP 500. Pour le livre indisponible : `soap:Server` (mapping usuel d’une exception déclarée Metro), `Livre indisponible`, HTTP 500. Préfixes variables. Les essais A-07 et A-08 ont tous deux renvoyé HTTP 500, mais avec un corps vide. Les faultcodes et faultstrings indiqués restent donc théoriques.
 
 ## E4 — Q2 : Detail de la Fault
 
-Le détail attendu contient l’élément `LivreIndisponible` du namespace bibliotheque `http://supnum.mr/bib`, avec `isbn` = `978-2-10-074444-4` et `retourPrevu` = `2026-12-02`. Le `wsdl:fault` du portType référence un message WSDL dont la part pointe vers l’élément XSD décrivant ces champs.
+Le détail attendu (non observé dans la réponse vide A-08) contient l’élément `LivreIndisponible` du namespace bibliotheque `http://supnum.mr/bib`, avec `isbn` = `978-2-10-074444-4` et `retourPrevu` = `2026-12-02`. Le `wsdl:fault` du portType référence un message WSDL dont la part pointe vers l’élément XSD décrivant ces champs.
 
 ## E4 — Q3 : Client ou serveur
 
@@ -68,7 +68,7 @@ Une exception métier déclarée est normalement mappée par Metro sur `Server` 
 
 ## E4 — Q4 : mustUnderstand
 
-Avec 1, le bloc inconnu destiné au récepteur doit être compris : une Fault `MustUnderstand` est attendue avant l’exécution métier. Avec 0, il peut être ignoré. Pour observer le cas 0 sans Fault métier parasite, redémarrer le serveur ou utiliser un ISBN disponible.
+Avec 1, le bloc inconnu destiné au récepteur doit être compris : une Fault `MustUnderstand` est attendue avant l’exécution métier. Avec 0, il peut être ignoré. A-09 (1) a renvoyé HTTP 500 avec corps vide ; A-04 (0), après redémarrage, a renvoyé HTTP 200. Le faultcode MustUnderstand n'a pas été observé.
 
 ## E4 — Q5 : Fault SOAP 1.2
 
@@ -80,35 +80,35 @@ L’opération est `emprunterLivre` dans `EmpruntPortType`. Le message de fault 
 
 ## E5 — Q2 : Signature de l’interface
 
-Signature attendue selon le PDF et le mapping document/literal wrapped : `EmpruntType emprunterLivre(String idAdherent, String isbn) throws LivreIndisponibleFault;`. À vérifier dans `target/generated-sources/wsimport/mr/supnum/bib/contrat/EmpruntPortType.java` après génération.
+Signature confirmée par wsimport (voir B-signature.txt) : `EmpruntType emprunterLivre(String idAdherent, String isbn) throws LivreIndisponibleFault;`. La signature a été extraite du fichier généré, sans modification de target/.
 
 ## E5 — Q3 : Type Java de dateRetour
 
-Le type XSD `xs:date` se mappe normalement à `javax.xml.datatype.XMLGregorianCalendar` avec JAXB, contrairement à `String` en code-first. La génération réelle reste à vérifier.
+Le type XSD `xs:date` se mappe normalement à `javax.xml.datatype.XMLGregorianCalendar` avec JAXB, contrairement à `String` en code-first. La génération réelle confirme ce type (voir B-type-date.txt).
 
 ## E5 — Q4 : Exception générée
 
-Nom attendu : `LivreIndisponibleFault`, issu du nom du `wsdl:message` de fault. Le bean détail est `LivreIndisponible`, issu de l’élément XSD. Vérifier le nom exact dans les sources générées ; ne jamais modifier `target/`.
+Nom confirmé par la signature générée : `LivreIndisponibleFault`, issu du nom du `wsdl:message` de fault. Le bean détail est `LivreIndisponible`, issu de l’élément XSD. Les noms sont vérifiables dans B-sources-generees.txt ; ne jamais modifier `target/`.
 
 ## E6 — Q1 : WSDL publié
 
-Avec `wsdlLocation`, le service doit publier le contrat fourni (Metro peut réécrire l’adresse du port). Le WSDL fourni contient bien `xs:pattern` dans `IsbnType` et `xs:date` pour `dateRetour` et `retourPrevu`. La publication doit être vérifiée par GET ?wsdl.
+Avec `wsdlLocation`, le service doit publier le contrat fourni (Metro peut réécrire l’adresse du port). Le WSDL fourni contient bien `xs:pattern` dans `IsbnType` et `xs:date` pour `dateRetour` et `retourPrevu`. Le WSDL B-final.wsdl publié confirme la restriction ISBN et le type xs:date.
 
 ## E6 — Q2 : Qualification des paramètres
 
-Oui : le contrat impose `elementFormDefault="qualified"`. Les enfants doivent être `bib:idAdherent` et `bib:isbn` (ou namespace par défaut équivalent). Le fichier 01 est conservé pour le code-first et 11 est sa variante qualifiée. La validation XSD locale confirme 01 non conforme et 11 conforme. Envoyer `SOAPAction: "http://supnum.mr/bib/emprunterLivre"`. Comportement HTTP à mesurer.
+Oui : le contrat impose `elementFormDefault="qualified"`. Les enfants doivent être `bib:idAdherent` et `bib:isbn` (ou namespace par défaut équivalent). Le fichier 01 est conservé pour le code-first et 11 est sa variante qualifiée. La validation XSD locale confirme 01 non conforme et 11 conforme. Envoyer `SOAPAction: "http://supnum.mr/bib/emprunterLivre"`. B-non-qualifie a renvoyé HTTP 500 (corps vide) ; B-valide a renvoyé HTTP 200.
 
 ## E6 — Q3 : Validation du schéma
 
-Sans `@SchemaValidation`, la méthode ne vérifie pas le format ISBN et le simple type généré est `String` : une réponse normale est attendue pour 978-2-10 avec paramètres qualifiés. Avec validation, la restriction XSD rejette cet ISBN ; une Fault de validation (typiquement `Client` en SOAP 1.1) est attendue. lxml rejette effectivement le payload 13 ; la Fault Metro et son code HTTP restent à mesurer.
+Sans `@SchemaValidation`, la méthode ne vérifie pas le format ISBN et le simple type généré est `String` : une réponse normale est attendue pour 978-2-10 avec paramètres qualifiés. Avec validation, la restriction XSD rejette cet ISBN ; une Fault de validation (typiquement `Client` en SOAP 1.1) est attendue. lxml rejette effectivement le payload 13 ; les essais Metro donnent HTTP 500 avec validation, HTTP 200 sans validation, puis HTTP 500 après restauration. Les corps des erreurs sont vides, donc aucun faultcode n'est confirmé.
 
 ## E6 — Q4 : Effet de wsdlLocation
 
-Sans `wsdlLocation`, Metro doit reconstruire le contrat à partir des annotations et types générés. Le type de date peut rester `xs:date` via les annotations JAXB ; le motif ISBN risque de disparaître car le type Java est `String`. Le WSDL peut aussi externaliser le XSD. Comparer les deux WSDL et schémas réellement publiés ; restaurer `wsdlLocation` et conserver `@SchemaValidation` dans la version finale.
+Sans `wsdlLocation`, Metro doit reconstruire le contrat à partir des annotations et types générés. Le type de date peut rester `xs:date` via les annotations JAXB ; le motif ISBN risque de disparaître car le type Java est `String`. Le WSDL peut aussi externaliser le XSD. Les WSDL et XSD capturés confirment la disparition du motif ISBN sans wsdlLocation, le maintien de xs:date et l'externalisation du schéma. Le WSDL restauré contient de nouveau le motif ISBN.
 
 ## Conclusion — Q1 : Comparaison des approches
 
-Le code-first expose deux opérations, contre une dans le contrat fourni. Le code-first mappe la date sur une chaîne et garde le motif ISBN dans Java ; le contract-first déclare `xs:date` et la restriction `IsbnType`. Les paramètres sont non qualifiés en A et qualifiés en B. Ce sont des différences déduites du sujet et du contrat ; la comparaison des WSDL publiés reste à effectuer.
+Le code-first expose deux opérations, contre une dans le contrat fourni. Le code-first mappe la date sur une chaîne et garde le motif ISBN dans Java ; le contract-first déclare `xs:date` et la restriction `IsbnType`. Les paramètres sont non qualifiés en A et qualifiés en B. La comparaison expérimentale des WSDL A-final et B-final confirme ces différences.
 
 ## Conclusion — Q2 : Évolution du contrat
 
