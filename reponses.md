@@ -81,3 +81,7 @@ L’opération est `emprunterLivre` dans `EmpruntPortType`. Le message de fault 
 ## E5 — Q2 : Signature de l’interface
 
 Signature attendue selon le PDF et le mapping document/literal wrapped : `EmpruntType emprunterLivre(String idAdherent, String isbn) throws LivreIndisponibleFault;`. À vérifier dans `target/generated-sources/wsimport/mr/supnum/bib/contrat/EmpruntPortType.java` après génération.
+
+## E5 — Q3 : Type Java de dateRetour
+
+Le type XSD `xs:date` se mappe normalement à `javax.xml.datatype.XMLGregorianCalendar` avec JAXB, contrairement à `String` en code-first. La génération réelle reste à vérifier.
