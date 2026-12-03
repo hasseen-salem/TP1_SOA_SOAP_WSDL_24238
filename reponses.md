@@ -113,3 +113,7 @@ Le code-first expose deux opérations, contre une dans le contrat fourni. Le cod
 ## Conclusion — Q2 : Évolution du contrat
 
 En code-first, renommer le champ Java `dateRetour` sans annotation préservant son nom XML peut modifier le WSDL/XSD et casser les clients existants. En contract-first, le nom du champ est défini dans le WSDL ; une modification interne de code ne change pas le contrat tant qu’il est respecté.
+
+## Conclusion — Q3 : Choix selon le contexte
+
+Pour Paiement partagé entre Scolarité (.NET), Bibliothèque (PHP) et portail (Node.js), choisir contract-first : le WSDL/XSD est un contrat indépendant du langage, stable et partagé. Pour un prototype interne de deux jours avec un seul consommateur, code-first permet d’aller vite ; figer le contrat avant production.
