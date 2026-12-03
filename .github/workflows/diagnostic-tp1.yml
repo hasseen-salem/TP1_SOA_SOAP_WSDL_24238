@@ -1,0 +1,123 @@
+name: Diagnostic TP1 SOAP
+on:
+  push:
+    paths:
+      - '.github/workflows/diagnostic-tp1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['17', '21']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+          cache-dependency-path: '**/pom.xml'
+      - name: Compiler et tester les deux services
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p diagnostic
+          java -version > diagnostic/java.txt 2>&1
+          mvn -version > diagnostic/maven.txt 2>&1
+          pid=''
+          stop() {
+            if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; pid=''; fi
+          }
+          trap stop EXIT
+          url=http://localhost:8080/bib/EmpruntService
+          build() {
+            mvn -B -ntp -f "$1/pom.xml" clean compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt > "diagnostic/$2-compilation.txt" 2>&1
+          }
+          start() {
+            java -Dcom.sun.xml.ws.transport.http.HttpAdapter.dump=true -cp "$1/target/classes:$(cat "$1/target/classpath.txt")" "$2" > "diagnostic/$3-serveur.txt" 2>&1 &
+            pid=$!
+            for i in $(seq 1 45); do
+              if curl -fsS --max-time 2 "$url?wsdl" -o "diagnostic/$3.wsdl"; then return; fi
+              kill -0 "$pid" || return 1
+              sleep 1
+            done
+            return 1
+          }
+          post() {
+            local name="$1" file="$2" action="${3:-}" type="${4:-text/xml; charset=utf-8}" status rc=0
+            status=$(curl -sS --max-time 20 -D "diagnostic/$name.headers" -o "diagnostic/$name.body" -w '%{http_code}' -H "Content-Type: $type" -H "SOAPAction: \"$action\"" --data-binary "@xml/$file" "$url" 2>"diagnostic/$name.curl.txt") || rc=$?
+            printf '%s\t%s\t%s\n' "$name" "$status" "$rc" >> diagnostic/http.tsv
+          }
+          printf 'cas\tHTTP\tcurl\n' > diagnostic/http.tsv
+          build emprunt-codefirst A
+          start emprunt-codefirst mr.supnum.bib.Serveur A
+          curl -fsS "$url?xsd=1" -o diagnostic/A.xsd
+          post A-etape2 00-requete-etape2.xml
+          post A-01 01-emprunter.xml
+          post A-02 02-emprunter-12.xml
+          post A-02-content12 02-emprunter-12.xml '' 'application/soap+xml; charset=utf-8'
+          post A-05 05-rendre-errone.xml
+          post A-06 06-rendre-corrige.xml
+          post A-07 07-isbn-invalide.xml
+          post A-08 08-livre-indisponible.xml
+          post A-09 09-must-understand-1.xml
+          post A-10 10-numero-invalide.xml
+          stop
+          start emprunt-codefirst mr.supnum.bib.Serveur A-restart
+          post A-04 04-must-understand-0.xml
+          stop
+          build emprunt-contractfirst B
+          find emprunt-contractfirst/target/generated-sources -name '*.java' > diagnostic/B-sources.txt
+          start emprunt-contractfirst mr.supnum.bib.impl.Serveur B
+          action=http://supnum.mr/bib/emprunterLivre
+          post B-non-qualifie 01-emprunter.xml "$action"
+          post B-valide 11-contract-emprunter.xml "$action"
+          post B-indisponible 12-contract-indisponible.xml "$action"
+          post B-avec-validation 13-contract-isbn-invalide.xml "$action"
+          stop
+          python3 - <<'PY'
+          import pathlib, csv, xml.etree.ElementTree as ET
+          p=pathlib.Path('diagnostic')
+          lines=['# Diagnostic automatique Metro','', 'SoapUI non exécuté. Les résultats ci-dessous proviennent de curl.', '', '| Cas | HTTP | curl | Fault ou réponse |','|---|---:|---:|---|']
+          for r in csv.DictReader((p/'http.tsv').open(),delimiter='\t'):
+              f=p/(r['cas']+'.body')
+              try:
+                  root=ET.parse(f).getroot()
+                  fault=root.find('.//{http://schemas.xmlsoap.org/soap/envelope/}Fault')
+                  body=root.find('.//{http://schemas.xmlsoap.org/soap/envelope/}Body')
+                  if fault is not None:
+                      msg=' ; '.join((fault.findtext(k) or '') for k in ('faultcode','faultstring'))
+                  elif body is not None and len(body):
+                      msg=body[0].tag.split('}')[-1]
+                  else: msg='XML sans Body SOAP'
+              except (ET.ParseError,OSError):
+                  msg='Corps vide ou non XML'
+              lines.append('| '+ ' | '.join([r['cas'],r['HTTP'],r['curl'],msg.replace('|','/').replace('\n',' ')])+' |')
+          (p/'rapport.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+          print('\n'.join(lines))
+          PY
+      - name: Préparer une archive de vérification
+        if: success()
+        run: |
+          mkdir -p /tmp/tp1-rendu
+          git archive HEAD -- .gitignore README.md reponses.md emprunt-codefirst emprunt-contractfirst xml | tar -x -C /tmp/tp1-rendu
+          mkdir -p /tmp/tp1-rendu/xml/reponses/diagnostic-ci
+          cp diagnostic/rapport.md diagnostic/http.tsv /tmp/tp1-rendu/xml/reponses/diagnostic-ci/
+          cp diagnostic/*.body diagnostic/*.headers diagnostic/*.wsdl /tmp/tp1-rendu/xml/reponses/diagnostic-ci/
+          printf '\n## Diagnostic CI\n\nVoir xml/reponses/diagnostic-ci/rapport.md.\n' >> /tmp/tp1-rendu/reponses.md
+          (cd /tmp/tp1-rendu && zip -qr "$GITHUB_WORKSPACE/TP1_Salem_Nom2.zip" .)
+      - name: Conserver les preuves et le ZIP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-java-${{ matrix.java }}
+          path: |
+            diagnostic/
+            TP1_Salem_Nom2.zip
+          if-no-files-found: warn
+          retention-days: 14
