@@ -43,3 +43,13 @@ Le jeton n’est pas traité par le service ; sans `mustUnderstand` (ou avec 0),
 ## E3 — Q3 : Version SOAP
 
 Le service est lié à SOAP 1.1. Une enveloppe SOAP 1.2 envoyée avec le Content-Type SOAP 1.1 devrait être rejetée (Fault VersionMismatch possible). Avec `application/soap+xml`, un rejet HTTP 415 ou équivalent est possible. Les codes et XML exacts dépendent du runtime ; à relever avec curl.
+
+## E3 — Q4 : Cinq erreurs du message
+
+1. `soap:envelope` → `soap:Envelope` (casse et appariement).
+2. Namespace `http://supnum.mr/bibliotheque` → `http://supnum.mr/bib`.
+3. `bib:numero` → `numeroEmprunt` sans préfixe (nom et qualification du paramètre).
+4. `</rendreLivre>` → `</bib:rendreLivre>` (appariement des balises).
+5. Placer Header avant Body.
+
+Les erreurs 1 et 4 rendent le document XML mal formé ; 2 empêche normalement la sélection de l’opération. Sans validation XSD, 3 peut conduire à un paramètre null ignoré par la version initiale de `rendreLivre` ; le Header après Body (5) peut être toléré ou ignoré par un parseur non strict, mais viole SOAP. Les variantes isolées doivent être testées pour confirmer le comportement réel.
