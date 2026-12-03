@@ -105,3 +105,7 @@ Sans `@SchemaValidation`, la méthode ne vérifie pas le format ISBN et le simpl
 ## E6 — Q4 : Effet de wsdlLocation
 
 Sans `wsdlLocation`, Metro doit reconstruire le contrat à partir des annotations et types générés. Le type de date peut rester `xs:date` via les annotations JAXB ; le motif ISBN risque de disparaître car le type Java est `String`. Le WSDL peut aussi externaliser le XSD. Comparer les deux WSDL et schémas réellement publiés ; restaurer `wsdlLocation` et conserver `@SchemaValidation` dans la version finale.
+
+## Conclusion — Q1 : Comparaison des approches
+
+Le code-first expose deux opérations, contre une dans le contrat fourni. Le code-first mappe la date sur une chaîne et garde le motif ISBN dans Java ; le contract-first déclare `xs:date` et la restriction `IsbnType`. Les paramètres sont non qualifiés en A et qualifiés en B. Ce sont des différences déduites du sujet et du contrat ; la comparaison des WSDL publiés reste à effectuer.
