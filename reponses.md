@@ -1,0 +1,9 @@
+# TP1 — SOAP et WSDL
+
+**hassen salem — 24238 — SupNum — 2026–2027**
+
+Les réponses distinguent l'analyse du code/contrat et les résultats attendus des observations réelles. Maven, Metro et SoapUI ne sont pas disponibles dans l'environnement de préparation ; les observations HTTP, WSDL généré et wsimport restent à vérifier sur une machine équipée. Les fichiers XML sont contrôlés localement avec lxml. Aucune réponse serveur n'est simulée.
+
+## E1 — Q1 : Annotations JAX-WS
+
+`@WebService` expose la classe comme service web. `@WebFault` associe l’exception métier à un élément de fault du contrat. `@WebMethod`, `@WebParam` et `@WebResult` précisent les opérations et noms XML.
