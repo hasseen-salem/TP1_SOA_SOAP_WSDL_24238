@@ -109,3 +109,7 @@ Sans `wsdlLocation`, Metro doit reconstruire le contrat à partir des annotation
 ## Conclusion — Q1 : Comparaison des approches
 
 Le code-first expose deux opérations, contre une dans le contrat fourni. Le code-first mappe la date sur une chaîne et garde le motif ISBN dans Java ; le contract-first déclare `xs:date` et la restriction `IsbnType`. Les paramètres sont non qualifiés en A et qualifiés en B. Ce sont des différences déduites du sujet et du contrat ; la comparaison des WSDL publiés reste à effectuer.
+
+## Conclusion — Q2 : Évolution du contrat
+
+En code-first, renommer le champ Java `dateRetour` sans annotation préservant son nom XML peut modifier le WSDL/XSD et casser les clients existants. En contract-first, le nom du champ est défini dans le WSDL ; une modification interne de code ne change pas le contrat tant qu’il est respecté.
