@@ -69,3 +69,7 @@ Une exception métier déclarée est normalement mappée par Metro sur `Server` 
 ## E4 — Q4 : mustUnderstand
 
 Avec 1, le bloc inconnu destiné au récepteur doit être compris : une Fault `MustUnderstand` est attendue avant l’exécution métier. Avec 0, il peut être ignoré. Pour observer le cas 0 sans Fault métier parasite, redémarrer le serveur ou utiliser un ISBN disponible.
+
+## E4 — Q5 : Fault SOAP 1.2
+
+SOAP 1.2 utilise `Code/Value` (`Sender` au lieu de `Client`), `Reason/Text` avec `xml:lang`, et `Detail` (majuscule). SOAP 1.1 utilise `faultcode`, `faultstring` et `detail`. Le fichier 03 est construit à la main comme demandé, non reçu d’un serveur ; lxml a confirmé qu’il est bien formé.
