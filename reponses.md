@@ -85,3 +85,7 @@ Signature attendue selon le PDF et le mapping document/literal wrapped : `Emprun
 ## E5 — Q3 : Type Java de dateRetour
 
 Le type XSD `xs:date` se mappe normalement à `javax.xml.datatype.XMLGregorianCalendar` avec JAXB, contrairement à `String` en code-first. La génération réelle reste à vérifier.
+
+## E5 — Q4 : Exception générée
+
+Nom attendu : `LivreIndisponibleFault`, issu du nom du `wsdl:message` de fault. Le bean détail est `LivreIndisponible`, issu de l’élément XSD. Vérifier le nom exact dans les sources générées ; ne jamais modifier `target/`.
