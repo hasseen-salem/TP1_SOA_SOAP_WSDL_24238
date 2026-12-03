@@ -203,3 +203,28 @@ xmllint : XML bien forme
 - B-avec-validation: attendu ('500', 'Fault'), observe ('500', 'non-XML')
 - B-restaure-invalide: attendu ('500', 'Fault'), observe ('500', 'non-XML')
 
+
+
+## Confirmation des Faults par GitHub Actions
+
+Exécution [47041156759](https://github.com/hasseen-salem/TP1_SOA_SOAP_WSDL_24238/actions/runs/47041156759) : succès sous Temurin Java 17 et 21, avec Metro 4.0.2 lancé directement par java et son classpath Maven. Les deux jobs donnent les mêmes résultats (curl retourne 0 dans les 15 essais, y compris les erreurs HTTP attendues).
+
+| Cas | HTTP | Fault ou réponse observée |
+|---|---:|---|
+| A-etape2 | 200 | emprunterLivreResponse |
+| A-01 | 200 | emprunterLivreResponse |
+| A-02 | 500 | S:VersionMismatch — namespace SOAP 1.2 inattendu |
+| A-02-content12 | 415 | Corps vide ou non XML |
+| A-05 | 500 | S:Client — balise envelope au lieu de Envelope |
+| A-06 | 200 | rendreLivreResponse |
+| A-07 | 500 | S:Client — ISBN mal formé : 978-2-10 |
+| A-08 | 500 | S:Server — Livre indisponible |
+| A-09 | 500 | S:MustUnderstand — jeton non compris |
+| A-10 | 500 | S:Client — Numéro d'emprunt inconnu : INVALIDE |
+| A-04 | 200 | emprunterLivreResponse |
+| B-non-qualifie | 500 | S:Client — idAdherent sans namespace |
+| B-valide | 200 | emprunterLivreResponse |
+| B-indisponible | 500 | S:Server — Livre indisponible |
+| B-avec-validation | 500 | S:Client — cvc-pattern-valid pour 978-2-10 |
+
+Les Faults attendues sont donc confirmées sur les deux JDK. Les réponses vides de la première exécution locale ne sont pas reproduites en CI. Le changement de méthode de lancement et d'environnement ne permet pas d'isoler formellement la cause locale ; aucun défaut du code métier n'est démontré. Les essais sans validation et sans wsdlLocation restent documentés dans la première campagne. Les corps SOAP et en-têtes bruts des nouveaux essais sont disponibles dans les artefacts de cette exécution. SoapUI reste non exécuté.
