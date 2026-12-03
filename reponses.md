@@ -97,3 +97,7 @@ Avec `wsdlLocation`, le service doit publier le contrat fourni (Metro peut réé
 ## E6 — Q2 : Qualification des paramètres
 
 Oui : le contrat impose `elementFormDefault="qualified"`. Les enfants doivent être `bib:idAdherent` et `bib:isbn` (ou namespace par défaut équivalent). Le fichier 01 est conservé pour le code-first et 11 est sa variante qualifiée. La validation XSD locale confirme 01 non conforme et 11 conforme. Envoyer `SOAPAction: "http://supnum.mr/bib/emprunterLivre"`. Comportement HTTP à mesurer.
+
+## E6 — Q3 : Validation du schéma
+
+Sans `@SchemaValidation`, la méthode ne vérifie pas le format ISBN et le simple type généré est `String` : une réponse normale est attendue pour 978-2-10 avec paramètres qualifiés. Avec validation, la restriction XSD rejette cet ISBN ; une Fault de validation (typiquement `Client` en SOAP 1.1) est attendue. lxml rejette effectivement le payload 13 ; la Fault Metro et son code HTTP restent à mesurer.

@@ -10,6 +10,7 @@ import java.time.LocalDate;
             targetNamespace = "http://supnum.mr/bib",
             endpointInterface = "mr.supnum.bib.contrat.EmpruntPortType",
             wsdlLocation = "wsdl/EmpruntService.wsdl")
+@com.sun.xml.ws.developer.SchemaValidation
 public class EmpruntServiceImpl implements EmpruntPortType {
     @Override
     public EmpruntType emprunterLivre(String idAdherent, String isbn) throws LivreIndisponibleFault {
