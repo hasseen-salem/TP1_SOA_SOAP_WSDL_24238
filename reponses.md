@@ -11,3 +11,7 @@ Les réponses distinguent l'analyse du code/contrat et les résultats attendus d
 ## E1 — Q2 : Constructeurs vides
 
 JAXB utilise un constructeur sans argument pour instancier les objets lors de la désérialisation XML, puis renseigne leurs champs. Les constructeurs avec arguments restent utiles dans le code métier.
+
+## E2 — Q1 : Opérations et messages WSDL
+
+Adresse : `http://localhost:8080/bib/EmpruntService`. `emprunterLivre` reçoit `idAdherent` et `isbn` et renvoie `emprunt` (numéro, dateRetour), ou la fault LivreIndisponible. `rendreLivre` reçoit `numeroEmprunt` et renvoie `penalite`. Noms WSDL attendus des messages : `emprunterLivre`, `emprunterLivreResponse`, `rendreLivre`, `rendreLivreResponse` ; à confirmer dans le WSDL publié.
