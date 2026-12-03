@@ -23,3 +23,7 @@ Le binding JAX-WS par défaut est SOAP 1.1, document/literal (wrapped). Le WSDL 
 ## E2 — Q3 : Types XSD
 
 `isbn` et `dateRetour` sont attendus en `xs:string` puisque Java utilise `String`. La regex ISBN est une validation Java interne : elle ne devient pas automatiquement une restriction XSD.
+
+## E2 — Q4 : Espaces de noms
+
+Dans le mapping code-first par défaut, l’élément opération est qualifié par `http://supnum.mr/bib` ; les paramètres locaux `idAdherent` et `isbn` ne sont pas qualifiés. La requête SoapUI reste à observer.
