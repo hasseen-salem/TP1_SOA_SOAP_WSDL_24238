@@ -7,3 +7,7 @@ Les réponses distinguent l'analyse du code/contrat et les résultats attendus d
 ## E1 — Q1 : Annotations JAX-WS
 
 `@WebService` expose la classe comme service web. `@WebFault` associe l’exception métier à un élément de fault du contrat. `@WebMethod`, `@WebParam` et `@WebResult` précisent les opérations et noms XML.
+
+## E1 — Q2 : Constructeurs vides
+
+JAXB utilise un constructeur sans argument pour instancier les objets lors de la désérialisation XML, puis renseigne leurs champs. Les constructeurs avec arguments restent utiles dans le code métier.
